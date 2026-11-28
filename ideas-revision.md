@@ -1,7 +1,7 @@
 # Revisión Weather CLI
 
 - [x] **Colores:** cyan (menú), amarillo (temp), verde/rojo (ok/error) vía `src/colors.ts` (ANSI, respeta `NO_COLOR`/`FORCE_COLOR`/TTY).
-- [ ] **AGENTS.md:** dice que `index.ts` es stub, pero la app ya funciona — hay que actualizarlo.
+- [x] **AGENTS.md:** actualizado a la estructura post-refactor (ya no dice que es stub).
 - [ ] **Ciudades:** geocoding solo trae 1 resultado; nombres ambiguos pueden fallar.
 - [ ] **Tests:** no existen; conviene al menos probar storage y las APIs con mocks.
 - [ ] **Binario:** compila bien; revisar que `./weather` guarde datos en `~/.config/weather-cli/`
