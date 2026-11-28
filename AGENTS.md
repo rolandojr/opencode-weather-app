@@ -6,9 +6,10 @@ Weather CLI app built with Bun + TypeScript + OpenMeteo. UI strings are in **Spa
 
 - Install: `bun install`
 - Run: `bun run start` (equivalently `bun run src/index.ts`)
+- Test: `bun test` (Bun's built-in runner; suite lives in `test/`)
 - Typecheck: `bun run typecheck` (runs `bun check`; only check in package.json)
-- Build binary: `bun run build` (`bun build --compile src/index.ts --outfile weather-cli`)
-- No tests, no lint config.
+- Build binary: `bun run build` (runs `bun test` first — **build is blocked if any test fails** — then `bun build --compile src/index.ts --outfile weather-cli`)
+- No lint config.
 
 ## Structure
 
@@ -20,6 +21,7 @@ Entry point: `src/index.ts` (main loop + menu dispatch). Layers (reference doc: 
 - `src/types/` — shared contracts: `City.ts`, `Weather.ts` (`Unit`, `DailyEntry`, `ForecastResponse`), `Settings.ts`, `MenuOption.ts`.
 - `src/api/` — OpenMeteo integration: `geocoding.ts` (city → lat/lon), `weather.ts` (current temp + daily forecast), `client.ts` (shared `fetchJson`).
 - `src/utils/` — `colors.ts` (ANSI, honors `NO_COLOR`/`FORCE_COLOR`/TTY), `format.ts` (labels/symbols/date formatting), `constants.ts` (API URLs, config dir, menu strings).
+- `test/` — Bun test suite, mirroring the src layout: `unit/` (pure functions), `api/`, `storage/`, `actions/`, `e2e/smoke.test.ts` (spawns the real CLI with piped stdin). `test/helpers/` holds shared fixtures and mocks (`setup.ts` is preloaded via `bunfig.toml`; it points `WEATHER_CLI_CONFIG_DIR` at a temp dir, so tests never touch `~/.config/weather-cli`, and sets `NO_COLOR=1` for plain assertions). `mocks.ts` spies `console.log`/`prompt`/`fetch` via `restoreAll()` in `afterEach`; `fixtures.ts` provides `MADRID`/`BARCELONA`, `makeCity`, `makeSettings`, and API payload builders. Assert exact Spanish UI strings.
 
 ## Domain
 
@@ -32,4 +34,5 @@ Entry point: `src/index.ts` (main loop + menu dispatch). Layers (reference doc: 
 ## Conventions
 
 - ESM (`"type": "module"`, `verbatimModuleSyntax`, `noUncheckedIndexedAccess` on) — imports need `.ts` extensions when importing other files; type-only imports use `import type`.
+- Config dir: `CONFIG_DIR` (in `src/utils/constants.ts`) honors the `WEATHER_CLI_CONFIG_DIR` env var; tests rely on this override for isolation.
 - Adding a menu option: extend `MENU_OPTIONS` in `src/types/MenuOption.ts`, add the label in `src/presentation/menu.ts` and a `case` in `src/index.ts` (the switch is exhaustiveness-checked via `never`).

@@ -5,7 +5,8 @@
   "private": true,
   "scripts": {
     "typecheck": "bun check",
-    "build": "bun build --compile src/index.ts --outfile weather-cli",
+    "test": "bun test",
+    "build": "bun test && bun build --compile src/index.ts --outfile weather-cli",
     "start": "bun run src/index.ts",
     "dev": "bun run src/index.ts --watch"
   },
